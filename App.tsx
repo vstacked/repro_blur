@@ -5,9 +5,11 @@
  * @format
  */
 
-import React from 'react';
+import BlurView from '@sbaiahmed1/react-native-blur';
+import React, {useEffect, useState} from 'react';
 import type {PropsWithChildren} from 'react';
 import {
+  FlatList,
   SafeAreaView,
   ScrollView,
   StatusBar,
@@ -56,11 +58,58 @@ function Section({children, title}: SectionProps): React.JSX.Element {
 }
 
 function App(): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
+  const isDarkMode = false;
 
   const backgroundStyle = {
     backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
   };
+
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(
+        'https://jsonplaceholder.typicode.com/posts',
+      );
+
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+
+      const data = await response.json();
+      setPosts(data);
+      setError(null);
+    } catch (err) {
+      setError('Error fetching posts:');
+      console.error('Error fetching posts:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderItem = ({item}) => (
+    <View
+      style={{
+        height: 200,
+        width: 200,
+      }}>
+      <Text>Post #{item.id}</Text>
+      <Text>{item.title}</Text>
+      <BlurView
+        blurType="dark"
+        blurAmount={30}
+        overlayColor={'rgba(0,0,0,0.5)'}>
+        <Text>{item.body}</Text>
+      </BlurView>
+    </View>
+  );
 
   return (
     <SafeAreaView style={backgroundStyle}>
@@ -68,30 +117,12 @@ function App(): React.JSX.Element {
         barStyle={isDarkMode ? 'light-content' : 'dark-content'}
         backgroundColor={backgroundStyle.backgroundColor}
       />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        style={backgroundStyle}>
-        <Header />
-        <View
-          style={{
-            backgroundColor: isDarkMode ? Colors.black : Colors.white,
-          }}>
-          <Section title="Step One">
-            Edit <Text style={styles.highlight}>App.tsx</Text> to change this
-            screen and then come back to see your edits.
-          </Section>
-          <Section title="See Your Changes">
-            <ReloadInstructions />
-          </Section>
-          <Section title="Debug">
-            <DebugInstructions />
-          </Section>
-          <Section title="Learn More">
-            Read the docs to discover what to do next:
-          </Section>
-          <LearnMoreLinks />
-        </View>
-      </ScrollView>
+      <FlatList
+        data={posts}
+        horizontal
+        renderItem={renderItem}
+        keyExtractor={item => item.id.toString()}
+      />
     </SafeAreaView>
   );
 }
