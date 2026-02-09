@@ -1,97 +1,63 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# React Native Blur Issue Reproduction
 
-# Getting Started
+This repository demonstrates a crash issue when using `@sbaiahmed1/react-native-blur` in a horizontal FlatList on Android.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Related Issue
 
-## Step 1: Start Metro
+This repo was created to reproduce the bug reported in:
+**[sbaiahmed1/react-native-blur#87](https://github.com/sbaiahmed1/react-native-blur/issues/87)**
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Bug Description
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+The app crashes with a `NullPointerException` when scrolling a horizontal FlatList containing BlurView components on Android. The crash occurs in the native blur library when attempting to call `canvas.restoreToCount()` on a null canvas object.
 
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+### Crash Log
+```
+java.lang.NullPointerException: Attempt to invoke virtual method 'void android.graphics.Canvas.restoreToCount(int)' on a null object reference
+    at com.qmdeve.blurview.base.BaseBlurViewGroup.performBlurSync(BaseBlurViewGroup.java:384)
+    at com.qmdeve.blurview.base.BaseBlurViewGroup$1.onPreDraw(BaseBlurViewGroup.java:410)
+    at android.view.ViewTreeObserver.dispatchOnPreDraw(ViewTreeObserver.java:1229)
+    ...
 ```
 
-## Step 2: Build and run your app
+## Environment
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+- **React Native:** 0.77.3 (New Architecture enabled)
+- **Library:** `@sbaiahmed1/react-native-blur`
+- **Platform:** Android only (iOS works fine)
+- **Tested on:** Real device - Android 14 (API 34)
+- **Reproducibility:** 100% - crashes every time when scrolling
 
-### Android
+## Steps to Reproduce
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+1. Clone this repository:
+```bash
+   git clone https://github.com/vstacked/repro_blur.git
+   cd repro_blur
 ```
 
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+2. Install dependencies:
+```bash
+   npm install
 ```
 
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
+3. Run on Android:
+```bash
+   npx react-native run-android
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+4. **Trigger the crash:**
+   - Simply scroll the horizontal FlatList back and forth
+   - App will immediately crash (force close)
 
-```sh
-# Using npm
-npm run ios
+## Expected Behavior
 
-# OR using Yarn
-yarn ios
-```
+The BlurView should render smoothly inside FlatList items without crashing during scroll, similar to how it works on iOS.
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Actual Behavior
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+The app crashes immediately when scrolling the horizontal FlatList containing BlurView components.
 
-## Step 3: Modify your app
+## License
 
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+MIT
